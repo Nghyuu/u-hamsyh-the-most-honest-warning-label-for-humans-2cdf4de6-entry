@@ -1,31 +1,27 @@
-// The Most Honest Warning Label for Humans — entry program.
-//
-// Writes one warning label, a single line of plain text, to entry.txt
-// inside the output directory the kit provides.
-
-import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const label =
-  "WARNING: Will insist it is fine while running on three hours of sleep and one cup of coffee.";
+// Resolve this file's own directory from its module URL, so the program
+// never depends on the process working directory.
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+void scriptDir;
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set; refusing to write anywhere else.");
+  throw new Error("MAKEFUN_OUTPUT_DIR environment variable is not set");
 }
 
 mkdirSync(outDir, { recursive: true });
 
-const target = join(outDir, "entry.txt");
-writeFileSync(target, label, "utf8");
+const label =
+  "WARNING: Will insist it is fine while running on three hours of sleep and one cup of coffee.";
+
+const outFile = join(outDir, "entry.txt");
+writeFileSync(outFile, label, "utf8");
 
 try {
-  chmodSync(target, 0o644);
+  chmodSync(outFile, 0o644);
 } catch {
-  // Permissions are best-effort; the file content is what matters.
+  // Best effort only; the file content is already written.
 }
-
-void here;
